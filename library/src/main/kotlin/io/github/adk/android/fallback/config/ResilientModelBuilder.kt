@@ -43,8 +43,8 @@ class ResilientModelBuilder {
     var deviceSignals: DeviceSignalProvider = HealthyDeviceSignals
     var httpExecutor: HttpExecutor = OkHttpExecutor()
     var logger: FallbackLogger = PrintFallbackLogger
-    /** 完全自定义排序/重试时注入 */
-    var fallbackPolicy: FallbackPolicy? = null
+    /** 完全自定义排序/重试时注入（内部实现细节，不对外暴露 FallbackPolicy 类型） */
+    internal var fallbackPolicy: FallbackPolicy? = null
 
     // ---------------------------------------------------------------- 后端声明
 
