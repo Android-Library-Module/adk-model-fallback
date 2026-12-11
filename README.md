@@ -161,7 +161,7 @@ val client = resilientModelClient {
 - 核心模块的 `AndroidDeviceSignalProvider` 需要 `ACCESS_NETWORK_STATE`；缺权限时按「无网络」处理，云端候选降权但仍可用。
 - `scope` 建议用 `SupervisorJob() + Dispatchers.Default`；`LocalLlmEngine.load()` 内部请自行 `withContext(Dispatchers.IO)`，底层是 C++ 绑定，可能耗时数秒。
 - 云端 SSE 解析做了简化（只处理 `data:` 行与常见终止事件）；生产环境建议补 `event:` 类型、`[DONE]` 之外的异常帧与重试。
-- `ModelSpec.maxContextTokens` 目前只做元数据传递，未做 prompt 截断；超长输入需要宿主侧处理或自定义 `FallbackPolicy`。
+- `ModelSpec.maxContextTokens` 目前只做元数据传递，未做 prompt 截断；超长输入需要宿主侧处理。`FallbackPolicy` 是内部实现细节（引用内部后端端口），定制策略请用 `policy { ... }` DSL；要替换排序算法需 fork 路由层。
 - Gemini Nano 由系统 AICore 托管，不能手动打包模型文件；`DOWNLOADABLE` 状态本模块按「暂不可用」处理，下载完成广播里调 `invalidate()` + `reload()` 即可切回。
 - 本仓库的 `sample/` 用 Fake 引擎演示完整降级链路，因此 CI 能在无端侧 SDK、无网络凭据的环境下真实跑通；真实引擎的编译需要你把 `docs/sample/adapters/` 放进带对应 AAR 的 app 模块。
 

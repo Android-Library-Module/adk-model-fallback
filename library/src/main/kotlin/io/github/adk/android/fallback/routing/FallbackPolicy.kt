@@ -14,13 +14,17 @@ import io.github.adk.android.fallback.health.BackendHealth
 import io.github.adk.android.fallback.health.HealthState
 import kotlinx.coroutines.CancellationException
 
-data class RetryDecision(
+internal data class RetryDecision(
     val retry: Boolean,
     val restartStream: Boolean = false,
     val reason: String? = null,
 )
 
-interface FallbackPolicy {
+/**
+ * 路由策略端口。@Internal — 涉及内部后端端口 [ModelBackend]，不作为公共 API 暴露；
+ * 外部定制走 config 里的 `policy { ... }` DSL。
+ */
+internal interface FallbackPolicy {
     /**
      * 每次请求重新排序：静态优先级 + 人工热切换 + 熔断/延迟/设备信号动态降权。
      * 隐私开关 allowCloud=false 时直接把云端候选剔除。
@@ -37,7 +41,7 @@ interface FallbackPolicy {
     fun shouldRetryAfter(error: Throwable, emittedChunks: Int, request: GenerateRequest): RetryDecision
 }
 
-class DefaultFallbackPolicy(
+internal class DefaultFallbackPolicy(
     private val cfg: PolicyConfig = PolicyConfig(),
 ) : FallbackPolicy {
 
@@ -93,7 +97,7 @@ class DefaultFallbackPolicy(
 
             is IllegalArgumentException -> RetryDecision(cfg.retryOnBadRequest, reason = "bad request: ${error.message}")
 
-            // 4xx / 鉴权失败换后端通常没意义；需要更细粒度时自定义 FallbackPolicy
+            // 4xx / 鉴权失败换后端通常没意义；需要更细粒度时用 policy { retryOnBadRequest = ... }
             else -> RetryDecision(true, reason = error.message)
         }
     }
